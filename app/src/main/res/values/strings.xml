@@ -1278,6 +1278,7 @@
     <string name="sync_adapter_summary">Current: %s</string>
     <string name="adapters_google_drive">Google Drive</string>
     <string name="adapters_next_cloud">Next Cloud</string>
+    <string name="adapters_webdav">WebDAV</string>
     <string name="auth_server_uri">Server URL</string>
     <string name="auth_username">User name</string>
     <string name="auth_password">Password</string>

@@ -487,6 +487,9 @@ dependencies {
     implementation("commons-httpclient:commons-httpclient:3.1@jar")  // Make sure this is same version as in NextCloud lib
     implementation("org.apache.jackrabbit:jackrabbit-webdav:2.13.5") // Make sure this is same version as in NextCloud lib
 
+    // WebDAV sync support
+    implementation("com.github.thegrizzlylabs:sardine-android:0.9")
+
 
     debugImplementation("com.facebook.stetho:stetho:1.6.0")
 

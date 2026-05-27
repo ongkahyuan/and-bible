@@ -35,6 +35,7 @@ import net.bible.android.view.activity.base.ActivityBase
 import net.bible.android.view.activity.base.CurrentActivityHolder
 import net.bible.android.view.activity.base.Dialogs
 import net.bible.service.cloudsync.nextcloud.NextCloudAdapter
+import net.bible.service.cloudsync.webdav.WebDavCloudAdapter
 import net.bible.service.common.BuildVariant
 import net.bible.service.common.CommonUtils
 import net.bible.service.common.asyncMap
@@ -59,11 +60,12 @@ class WorkspaceRefreshRequired {}
 val app get() = BibleApplication.application
 
 enum class CloudAdapters(val isEnabled: Boolean = true) {
-    GOOGLE_DRIVE(!BuildVariant.DistributionChannel.isFdroid), NEXT_CLOUD;
+    GOOGLE_DRIVE(!BuildVariant.DistributionChannel.isFdroid), NEXT_CLOUD, WEBDAV;
 
     val displayName: String get() = when(this) {
         GOOGLE_DRIVE -> app.getString(R.string.adapters_google_drive)
         NEXT_CLOUD -> app.getString(R.string.adapters_next_cloud)
+        WEBDAV -> app.getString(R.string.adapters_webdav)
     }
     val newAdapter: CloudAdapter get() = when(this) {
         GOOGLE_DRIVE -> {
@@ -77,6 +79,14 @@ enum class CloudAdapters(val isEnabled: Boolean = true) {
                 prefs.getString("cloud_sync_username", null),
                 prefs.getString("cloud_sync_password", null),
                 prefs.getString("cloud_sync_folder_path", null)
+            )
+        }
+        WEBDAV -> CommonUtils.realSharedPreferences.let { prefs ->
+            WebDavCloudAdapter(
+                prefs.getString("webdav_server_url", null),
+                prefs.getString("webdav_username", null),
+                prefs.getString("webdav_password", null),
+                prefs.getString("webdav_folder_path", null)
             )
         }
     }
@@ -437,7 +447,7 @@ object CloudSync {
     private suspend fun downloadAndApplyNewPatches(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         val lastSynchronized = dbDef.dao.getLong(LAST_SYNCHRONIZED_KEY)?: 0
         val syncFolder = dbDef.dao.getString(SYNC_FOLDER_FILE_ID_KEY)!!
-        val deviceSyncFolder = dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY)!!
+        val deviceSyncFolder = dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY) ?: "unknown"
 
         Log.i(TAG, "Downloading new patches ${dbDef.categoryName}, last Synced: $lastSynchronized. ")
         Log.i(TAG, "This device ${CommonUtils.deviceIdentifier} (id: ${deviceSyncFolder})")
@@ -522,7 +532,10 @@ object CloudSync {
     private suspend fun createAndUploadNewPatch(dbDef: SyncableDatabaseAccessor<*>) = withContext(Dispatchers.IO) {
         Log.i(TAG, "Uploading new patches ${dbDef.categoryName}")
         val file = createPatchForDatabase(dbDef, false)?: return@withContext
-        val syncDeviceFolderId = dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY)!!
+        val syncDeviceFolderId = dbDef.dao.getString(SYNC_DEVICE_FOLDER_FILE_ID_KEY) ?: run {
+            Log.e(TAG, "Device folder id not set for ${dbDef.categoryName}, skipping upload")
+            return@withContext
+        }
         val count = (dbDef.dao.lastPatchNum(CommonUtils.deviceIdentifier)?: 0) + 1
         val fileName = "$count.${dbDef.version}.sqlite3.gz"
         val lastWritten = System.currentTimeMillis();

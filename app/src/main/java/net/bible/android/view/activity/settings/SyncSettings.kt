@@ -165,11 +165,42 @@ class SyncSettingsFragment: PreferenceFragmentCompat() {
             preferenceDataStore = secureDataStore
         }
 
+        // WebDAV settings (separate keys from NextCloud)
+        val webdavServerUrlPref = preferenceScreen.findPreference<EditTextPreference>("webdav_server_url")!!.apply {
+            preferenceDataStore = secureDataStore
+            isVisible = false
+        }
+        val webdavUsernamePref = preferenceScreen.findPreference<EditTextPreference>("webdav_username")!!.apply {
+            preferenceDataStore = secureDataStore
+            isVisible = false
+        }
+        val webdavPasswordPref = preferenceScreen.findPreference<EditTextPreference>("webdav_password")!!.apply {
+            preferenceDataStore = secureDataStore
+            isVisible = false
+        }
+        val webdavFolderPathPref = preferenceScreen.findPreference<EditTextPreference>("webdav_folder_path")!!.apply {
+            preferenceDataStore = secureDataStore
+            isVisible = false
+        }
+
         serverUrlPref.setOnPreferenceChangeListener { _, newValue ->
             val newUrl = newValue as String
             val isHttpOrHttps = newUrl.startsWith("http://") || newUrl.startsWith("https://")
             val hasValidStructure = URLUtil.isValidUrl(newUrl) && isHttpOrHttps && !newUrl.endsWith("/login") && !newUrl.contains(" ")
             
+            if (hasValidStructure) {
+                true
+            } else {
+                Dialogs.showErrorMsg(R.string.invalid_url_message)
+                false
+            }
+        }
+
+        webdavServerUrlPref.setOnPreferenceChangeListener { _, newValue ->
+            val newUrl = newValue as String
+            val isHttpOrHttps = newUrl.startsWith("http://") || newUrl.startsWith("https://")
+            val hasValidStructure = URLUtil.isValidUrl(newUrl) && isHttpOrHttps && !newUrl.endsWith("/login") && !newUrl.contains(" ")
+
             if (hasValidStructure) {
                 true
             } else {
@@ -187,18 +218,31 @@ class SyncSettingsFragment: PreferenceFragmentCompat() {
                 val driveSum = getString(R.string.prefs_sync_introduction_summary2, getString(R.string.app_name_medium))
                 var result = sum1
                 val isGoogleDrive = newValue == CloudAdapters.GOOGLE_DRIVE
+                val isWebDav = newValue == CloudAdapters.WEBDAV
                 if(isGoogleDrive) {
                     result += " $driveSum"
                 }
-                usernamePref.isVisible = !isGoogleDrive
-                passwordPref.isVisible = !isGoogleDrive
-                serverUrlPref.isVisible = !isGoogleDrive
-                folderPathPref.isVisible = !isGoogleDrive
+                // NextCloud fields
+                usernamePref.isVisible = !isGoogleDrive && !isWebDav
+                passwordPref.isVisible = !isGoogleDrive && !isWebDav
+                serverUrlPref.isVisible = !isGoogleDrive && !isWebDav
+                folderPathPref.isVisible = !isGoogleDrive && !isWebDav
                 if(CloudSync.signedIn) {
                     usernamePref.isEnabled = false
                     passwordPref.isEnabled = false
                     serverUrlPref.isEnabled = false
                     folderPathPref.isEnabled = false
+                }
+                // WebDAV fields
+                webdavServerUrlPref.isVisible = isWebDav
+                webdavUsernamePref.isVisible = isWebDav
+                webdavPasswordPref.isVisible = isWebDav
+                webdavFolderPathPref.isVisible = isWebDav
+                if(CloudSync.signedIn) {
+                    webdavServerUrlPref.isEnabled = false
+                    webdavUsernamePref.isEnabled = false
+                    webdavPasswordPref.isEnabled = false
+                    webdavFolderPathPref.isEnabled = false
                 }
                 result += " " + getString(R.string.sync_adapter_summary, newValue.displayName)
                 summary = result

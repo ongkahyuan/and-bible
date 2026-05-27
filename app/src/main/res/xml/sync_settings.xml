@@ -63,6 +63,27 @@
             android:summary="@string/auth_folder_path_summary"
             android:icon="@drawable/outline_shield_24"
             />
+        <EditTextPreference
+            android:key="webdav_server_url"
+            android:title="@string/auth_server_uri"
+            android:icon="@drawable/outline_shield_24"
+            />
+        <EditTextPreference
+            android:key="webdav_username"
+            android:title="@string/auth_username"
+            android:icon="@drawable/outline_shield_24"
+            />
+        <EditTextPreference
+            android:key="webdav_password"
+            android:title="@string/auth_password"
+            android:icon="@drawable/outline_shield_24"
+            />
+        <EditTextPreference
+            android:key="webdav_folder_path"
+            android:title="@string/auth_folder_path"
+            android:summary="@string/auth_folder_path_summary"
+            android:icon="@drawable/outline_shield_24"
+            />
 	</PreferenceCategory>
 
 	<PreferenceCategory
