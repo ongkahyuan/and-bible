@@ -190,9 +190,12 @@ class WebDavCloudAdapter(
             val secretUrl = joinUrl(id, secretFileName)
             sardine!!.list(secretUrl, 0)
             true
-        } catch (_: Exception) {
-            dbDef.dao.removeConfig(WEBDAV_SECRET_FILE_NAME_KEY)
-            false
+        } catch (e: SardineException) {
+            if (e.statusCode == 404 || e.statusCode == 410) {
+                dbDef.dao.removeConfig(WEBDAV_SECRET_FILE_NAME_KEY)
+                return false
+            }
+            throw e
         }
     }
 
