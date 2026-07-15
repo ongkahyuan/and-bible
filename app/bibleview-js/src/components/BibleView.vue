@@ -18,7 +18,7 @@
 <template>
   <div
       @click="ambiguousSelection?.handle"
-      :class="{night: appSettings.nightMode, noAnimation: appSettings.disableAnimations, monochrome: appSettings.monochromeMode}"
+      :class="{night: appSettings.nightMode, noAnimation: appSettings.disableAnimations, monochrome: appSettings.monochromeMode, colorEink: appSettings.colorEinkMode}"
       :style="topStyle"
       :dir="direction"
   >
@@ -71,6 +71,7 @@
         {{ pageNumber }}
       </div>
     </div>
+    <ReadingProgress v-if="config.showReadingProgress" :text="progressText" :bottom="readingProgressBottom"/>
     <template v-if="appSettings.einkMode && config.scrollHelperLines && config.pageScrollAmount < 100">
       <div
           v-for="pos in helperLinePositions"
@@ -150,6 +151,7 @@ import {useVerseNotifier} from "@/composables/verse-notifier";
 import {useAddonFonts} from "@/composables/addon-fonts";
 import {useFontAwesome} from "@/composables/fontawesome";
 import {black, useConfig, white} from "@/composables/config";
+import {calcHelperLinePositions, calcPageScrollDistance} from "@/composables/page-scroll";
 import {useOrdinalHighlight} from "@/composables/ordinal-highlight";
 import {useModal} from "@/composables/modal";
 import {useCustomCss} from "@/composables/custom-css";
@@ -159,6 +161,8 @@ import {AnyDocument, BibleViewDocumentType} from "@/types/documents";
 import AmbiguousSelection from "@/components/modals/AmbiguousSelection.vue";
 import ChapterNavigationButtons from "@/components/ChapterNavigationButtons.vue";
 import LoadingSpinner from "@/components/LoadingSpinner.vue";
+import ReadingProgress from "@/components/ReadingProgress.vue";
+import {ProgressDoc, useReadingProgress} from "@/composables/use-reading-progress";
 
 console.log("BibleView setup");
 useAddonFonts();
@@ -219,7 +223,8 @@ onMounted(() => {
 })
 onUnmounted(() => mounted.value = false)
 
-const {currentVerse} = useVerseNotifier(config, calculatedConfig, mounted, android, topElement, scroll, lineHeight);
+const {currentVerse, currentKey} = useVerseNotifier(config, calculatedConfig, mounted, android, topElement, scroll, lineHeight);
+const {progressText} = useReadingProgress(config, documents as ProgressDoc[], currentVerse, currentKey, calculatedConfig, topElement, strings);
 
 const customFeatures = useCustomFeatures(android);
 provide(customFeaturesKey, customFeatures);
@@ -415,27 +420,27 @@ setupEventBusListener("reset_loading_count", () => {
 });
 
 const isLoading = computed(() => documents.length === 0 || loadingCount.value > 0);
-const scrollAmount = computed(() => {
-    let amount = calculatedConfig.value.pageHeight * (config.pageScrollAmount / 100);
-    if (config.pageScrollAmount === 100 && (documentType.value !== "bible" || (documentType.value === "bible" && !config.topMargin))) {
-        amount -= 1.5*lineHeight.value; // 1.5 times because last line might be otherwise displayed partially
-    }
-    return amount;
-})
+const scrollAmount = computed(() =>
+    calcPageScrollDistance(
+        calculatedConfig.value.pageHeight,
+        calculatedConfig.value.topMargin,
+        config.pageScrollAmount,
+        lineHeight.value,
+    )
+)
 
 function scrollUpDown(up = false) {
     doScrolling(window.scrollY + (up ? -scrollAmount.value : scrollAmount.value), 0)
 }
 
-const helperLinePercents: Record<number, number[]> = {25: [25, 50, 75], 33: [33, 66], 50: [50], 66: [33, 66], 75: [25, 75]};
-
-const helperLinePositions = computed(() => {
-    const percents = helperLinePercents[config.pageScrollAmount];
-    if (!percents) return [];
-    const topOff = calculatedConfig.value.topOffset;
-    const pageH = calculatedConfig.value.pageHeight;
-    return percents.map(p => topOff + pageH * (p / 100));
-});
+const helperLinePositions = computed(() =>
+    calcHelperLinePositions(
+        config.pageScrollAmount,
+        calculatedConfig.value.topOffset,
+        calculatedConfig.value.pageHeight,
+        calculatedConfig.value.topMargin,
+    )
+);
 
 const helperLineClass = computed(() => {
     switch (config.scrollHelperLineStyle) {
@@ -448,6 +453,13 @@ const helperLineClass = computed(() => {
 const pageNumberBottom = computed(() =>
     appSettings.isBottomWindow && !appSettings.bottomOffset ? '1cm' : `${appSettings.bottomOffset}px`
 );
+
+const readingProgressBottom = computed(() => {
+    // Same base as the page-number overlay so we clear the window button bar / bottom offset.
+    const base = appSettings.isBottomWindow && !appSettings.bottomOffset ? '1cm' : `${appSettings.bottomOffset}px`;
+    // Stack above the page-number overlay (~0.7cm tall at the same base) when it is also shown.
+    return config.showPageNumber ? `calc(${base} + 0.7cm)` : base;
+});
 
 const pageNumber = computed(() => {
     const num = (scrollY.value - scrollYAtStart.value) / scrollAmount.value;
@@ -495,6 +507,8 @@ const direction = computed(() => appSettings.rightToLeft ? "rtl" : "ltr");
 $dayAlpha: 0.07;
 $nightAlpha: 0.3;
 $borderDistance: 0;
+$colorEinkAccent: rgba(0, 0, 255, 0.6);
+$colorEinkAccentNight: rgba(196, 196, 255, 0.8);
 
 .active-window-corner {
   position: fixed;
@@ -514,6 +528,12 @@ $borderDistance: 0;
   }
   .monochrome.night & {
     border-color: white;
+  }
+  .colorEink & {
+    border-color: $colorEinkAccent;
+  }
+  .colorEink.night & {
+    border-color: $colorEinkAccentNight;
   }
 }
 
@@ -571,6 +591,12 @@ $borderDistance: 0;
   .monochrome.night & {
     border-color: white;
   }
+  .colorEink & {
+    border-color: $colorEinkAccent;
+  }
+  .colorEink.night & {
+    border-color: $colorEinkAccentNight;
+  }
 }
 
 .top-margin {
@@ -593,6 +619,20 @@ $borderDistance: 0;
   }
   .night.noAnimation & {
     border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+  }
+  // Accent blue at lower alpha (cannot reuse $colorEinkAccent — different alpha)
+  .colorEink & {
+    background-color: rgba(0, 0, 255, 0.25);
+  }
+  .colorEink.night & {
+    background-color: rgba(196, 196, 255, 0.35);
+  }
+  .colorEink.noAnimation & {
+    background-color: unset;
+    border-bottom: 1px dashed $colorEinkAccent;
+  }
+  .colorEink.night.noAnimation & {
+    border-bottom: 1px dashed $colorEinkAccentNight;
   }
 }
 
@@ -756,6 +796,14 @@ a {
   &.helper-line-thick-solid {
     border-top: 2px solid var(--text-color);
     opacity: 0.3;
+  }
+
+  .colorEink & {
+    border-top-color: $colorEinkAccent;
+    opacity: 1;
+  }
+  .colorEink.night & {
+    border-top-color: $colorEinkAccentNight;
   }
 }
 

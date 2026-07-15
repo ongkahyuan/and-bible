@@ -222,18 +222,20 @@ android {
             }
         }
         debug {
+            // Debug builds default to a ".debug" applicationId suffix so they can be
+            // installed alongside the production app. local.properties is gitignored, so
+            // relying on APP_SUFFIX there is not portable; APP_SUFFIX (when present) still
+            // overrides this default for setups that need a different suffix.
+            var appSuffix = ".debug"
             val propsFile = rootProject.file("local.properties")
             if (propsFile.exists()) {
                 val props = Properties()
                 FileInputStream(propsFile).use { props.load(it) }
 
-                val appSuffix: String? = props["APP_SUFFIX"] as String?
-                println("App suffix: $appSuffix")
-
-                if (appSuffix != null) {
-                    applicationIdSuffix = appSuffix
-                }
+                (props["APP_SUFFIX"] as String?)?.let { appSuffix = it }
             }
+            println("App suffix: $appSuffix")
+            applicationIdSuffix = appSuffix
 //			minifyEnabled true
 //			useProguard true
 //			proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
@@ -402,7 +404,6 @@ androidComponents {
 dependencies {
     val commonsTextVersion: String by rootProject.extra
     val jdomVersion: String by rootProject.extra
-    val jswordVersion: String by rootProject.extra
     val kotlinVersion: String by rootProject.extra
     val coroutinesVersion: String by rootProject.extra
     val kotlinxSerializationVersion: String by rootProject.extra
@@ -468,7 +469,7 @@ dependencies {
     implementation("org.apache.commons:commons-lang3:3.12.0") // make sure this is the same version that commons-text depends on
     implementation("org.apache.commons:commons-text:$commonsTextVersion")
 
-    implementation("com.github.AndBible:jsword:$jswordVersion") {
+    implementation(project(":jsword")) {
         exclude("org.apache.httpcomponents")
     }
 

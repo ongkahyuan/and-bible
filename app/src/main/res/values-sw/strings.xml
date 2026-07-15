@@ -15,8 +15,9 @@
   <string name="history">Historia</string>
   <string name="speak">Soma kwa sauti</string>
   <string name="help">Msaada</string>
-  <!-- Help dialog strings (phase 3 UI Help links) -->
+  <!--Help dialog strings (phase 3 UI Help links)-->
   <string name="help_read_more_link">Soma zaidi katika mwongozo</string>
+  <string name="help_full_documentation_link">Vinjari hati kamili</string>
   <string name="help_prompt_edit_text">Maagizo maalum yanakuruhusu kuunda maelekezo ya AI yanayoweza kutumika tena kwa masomo yako. Weka jina, maelezo, kiolezo, mazingira yanayopaswa kuonekana, na kwa hiari mtoa huduma/mfano maalum. Maagizo ya msingi hayawezi kuhaririwa moja kwa moja — tumia \"Nakili ili kubadilisha\" kuunda toleo lako mwenyewe.</string>
   <string name="help_tool_info_text">Zana za AI ni kazi maalum ambazo AI inaweza kuziita kusoma data yako au kufanya mabadiliko kwa niaba yako. Zana za kusoma (mistari, maoni, kamusi, alamisho) haziitaji ruhusa. Zana za kuandika (kuunda alamisho, maelezo, maingizo ya daftari la masomo) zinahitaji ruhusa kupitia mfumo wa ruhusa.</string>
   <string name="help_ai_settings_text">Mipangilio ya AI ndipo unaposimamia maagizo na makundi yako. Kutoka hapa unaweza kuunda maagizo mapya, kuyapanga katika makundi, kuingiza/kusafirisha maagizo kama CSV, kusanikisha vifurushi vya maagizo vya ziada, na kufika mipangilio ya muunganisho wa AI.</string>
@@ -87,6 +88,11 @@
   <string name="prefs_show_verseno_summary">Onyesha nambari za sura na mstari</string>
   <string name="prefs_e_ink_mode_title">Hali nyeusi na nyeupe</string>
   <string name="prefs_eink_mode_summary">Tumia programu katika hali ya rangi moja (bila rangi), kufaa zaidi kwa vifaa vya E-ink.</string>
+  <string name="prefs_display_color_mode_title">Hali ya rangi</string>
+  <string name="prefs_display_color_mode_summary">Chagua jinsi rangi zinavyoonyeshwa. Hali ya e-ink ya rangi hudumisha msingi mweusi na mweupe lakini huonyesha rangi za alamisho, kionyeshi cha dirisha linalotumika, na mistari ya usaidizi kwa rangi — kwa skrini za e-ink za rangi.</string>
+  <string name="prefs_display_color_mode_normal">Kawaida</string>
+  <string name="prefs_display_color_mode_bw">Nyeusi na nyeupe</string>
+  <string name="prefs_display_color_mode_color_eink">E-ink ya rangi</string>
   <string name="prefs_eink_settings_cat">Mipangilio ya E-ink</string>
   <string name="prefs_eink_display_title">Vipengele vya E-ink</string>
   <string name="prefs_eink_display_summary">Wezesha vipengele maalum vya e-ink (vitufe vya kusogeza kurasa, mistari ya msaada wa kusogeza)</string>
@@ -219,6 +225,8 @@
   <string name="hide_bible_reference_overlay_summary">Usionyeshe kionyeshi cha rejeleo la Biblia chenye uwazi wa nusu wakati programu iko katika hali ya skrini nzima</string>
   <string name="full_screen_hide_buttons_pref_title">Ficha mwambaa wa vitufe vya dirisha katika skrini nzima</string>
   <string name="full_screen_hide_buttons_pref_summary">Unapobadilisha hadi hali ya skrini nzima, ficha kiotomatiki mwambaa wa vitufe vya dirisha ulio chini ya skrini</string>
+  <string name="prefs_hide_status_bar_title">Ficha upau wa hali</string>
+  <string name="prefs_hide_status_bar_summary">Ficha upau wa hali wa Android (saa, arifa) huku ukiendelea kuonyesha upau wa vidhibiti wa AndBible mwenyewe. Inafaa kwa usomaji bila vikengeushi na kwa vifaa vya e-ink. Telezesha kidole kutoka ukingo wa juu ili kuuonyesha kwa muda.</string>
   <string name="prefs_dictionaries_cat">Kamusi</string>
   <string name="choose_strongs_greek_dictionary_title">Kamusi ya Kigiriki ya Strongs</string>
   <string name="choose_strongs_greek_dictionary_summary">Chagua kamusi ya Strongs kwa ufafanuzi wa maneno ya Kigiriki</string>
@@ -1062,6 +1070,7 @@ Hifadhidata iliyopo ambayo kifaa hiki hakikusawazishwa nayo imepatikana katika W
   <string name="sqlite_invalid_file">Faili la moduli au jina la faili si sahihi: %s</string>
   <string name="sqlite_cant_write">Haiwezi kuandika (juu ya) faili</string>
   <string name="install_failed_reason">Kusanikisha moduli kumeshindwa kwa sababu ifuatayo: %s.</string>
+  <string name="no_file_manager">Hakuna programu iliyopatikana ya kuchagua faili. Tafadhali sakinisha kidhibiti faili kisha ujaribu tena.</string>
   <!--Other / uncategorized-->
   <string name="app_opened_elsewhere">Programu imefunguliwa mahali pengine</string>
   <string name="open_here">Fungua hapa</string>
@@ -1163,6 +1172,9 @@ Usionyeshe ujumbe huu tena</string>
   <string name="agent_max_iterations_summary">Marudio ya juu zaidi kabla ya kuuliza kuendelea (0 = bila kikomo)</string>
   <string name="ask_model_before_run_title">Uliza mfano kabla ya kuendesha</string>
   <string name="ask_model_before_run_summary">Onyesha mazungumzo ya uteuzi wa mfano kabla ya kutekeleza agizo (kurukwa agizo lina upinzani wa mfano uliowekwa wazi)</string>
+  <string name="auto_hide_agent_log_title">Ficha paneli ya AI ikikamilika</string>
+  <string name="auto_hide_agent_log_summary">Ficha kiotomatiki paneli ya AI wakati kazi inapokamilika kwa mafanikio au inapoghairiwa. Ikiwa kuna hitilafu, paneli hubaki ikionekana.</string>
+  <string name="ai_task_completed">Kazi ya AI imekamilika</string>
   <string name="custom_agent_system_prompt_title">Maagizo ya mfumo wa wakala</string>
   <string name="custom_system_prompt_summary">Kuhariri hakupendekezwi isipokuwa unajua unachofanya</string>
   <string name="custom_text_transform_system_prompt_title">Maagizo ya mfumo wa mabadiliko ya maandishi</string>
@@ -1597,6 +1609,8 @@ Usionyeshe ujumbe huu tena</string>
   <string name="prefs_show_ai_doc_markers_summary">Onyesha ikoni za alama kwa kurasa za hati zilizoundwa na AI zilizounganishwa na mistari</string>
   <string name="prefs_show_ordinals_title">Onyesha nambari za mpangilio</string>
   <string name="prefs_show_ordinals_summary">Onyesha alama za nafasi ya mpangilio katika maandishi</string>
+  <string name="prefs_show_reading_progress_title">Maendeleo ya usomaji</string>
+  <string name="prefs_show_reading_progress_summary">Onyesha ni kiasi gani umesoma kitabu (asilimia, ukurasa au sura)</string>
   <string name="prefs_page_scroll_amount_title">Kiasi cha kusogeza ukurasa</string>
   <string name="prefs_page_scroll_amount_summary">Kiasi cha ukurasa cha kusogeza na ukurasa juu/chini</string>
   <string name="prefs_scroll_helper_lines_title">Mistari ya msaada wa kusogeza</string>
@@ -1608,4 +1622,71 @@ Usionyeshe ujumbe huu tena</string>
   <string name="scroll_helper_line_style_thick_solid">Mstari mnene imara</string>
   <string name="prefs_page_buttons_title">Vitufe vya kusogeza ukurasa</string>
   <string name="prefs_page_buttons_summary">Onyesha vitufe vinavyoonekana vya ukurasa juu/chini kwenye skrini</string>
+  <!--Document sync: settings UI-->
+  <string name="document_sync_title">Hati</string>
+  <string name="document_sync_contents">Biblia, maoni na hati nyingine zilizosakinishwa</string>
+  <string name="document_sync_category_title">Usawazishaji wa hati</string>
+  <string name="document_sync_auto_download_title">Pakua kiotomatiki</string>
+  <string name="document_sync_auto_download_summary">Pakua kiotomatiki hati mpya na zilizosasishwa kutoka winguni hadi kwenye kifaa hiki</string>
+  <string name="document_sync_auto_upload_title">Pakia kiotomatiki</string>
+  <string name="document_sync_auto_upload_summary">Pakia kiotomatiki hati zilizosakinishwa kwenye kifaa hiki hadi winguni</string>
+  <string name="document_sync_auto_delete_title">Tekeleza maondoaji kiotomatiki</string>
+  <string name="document_sync_auto_delete_summary">Ondoa kiotomatiki hati kutoka kwenye kifaa hiki zinapoondolewa kwenye kifaa kingine</string>
+  <string name="document_sync_wifi_only_title">Sawazisha hati kwa Wi-Fi pekee</string>
+  <string name="document_sync_wifi_only_summary">Uhamishaji wa hati kiotomatiki husubiri muunganisho usiopimwa (Wi-Fi)</string>
+  <string name="document_sync_manage_summary">Tazama na dhibiti hati zilizohifadhiwa winguni</string>
+  <!--Document sync: cloud documents management view-->
+  <string name="document_sync_manage_title">Hati zilizosawazishwa</string>
+  <string name="cloud_doc_status_synced">Imesawazishwa</string>
+  <string name="cloud_doc_status_local_only">Kwenye kifaa hiki pekee</string>
+  <string name="cloud_doc_status_cloud_only">Winguni pekee</string>
+  <string name="cloud_doc_status_update">Sasisho linapatikana</string>
+  <string name="cloud_doc_status_blocked">Imezuiwa kwenye kifaa hiki</string>
+  <string name="cloud_doc_status_wont_sync">Haitasawazishwa na wingu</string>
+  <string name="cloud_doc_version_prefix">v%1$s</string>
+  <string name="cloud_doc_filter_all">Zote</string>
+  <string name="cloud_doc_filter_installed">Zilizosakinishwa</string>
+  <string name="cloud_doc_filter_cloud">Winguni</string>
+  <string name="cloud_doc_filter_updates">Sasisho</string>
+  <string name="cloud_doc_filter_blocked">Zilizozuiwa</string>
+  <string name="cloud_doc_filter_device_only">Kwenye kifaa hiki tu</string>
+  <string name="cloud_doc_filter_cloud_only">Winguni pekee</string>
+  <string name="cloud_doc_filter_removed">Zilizoondolewa</string>
+  <string name="cloud_doc_show_removed">Onyesha hati zilizoondolewa</string>
+  <string name="cloud_doc_status_removed">Imeondolewa winguni</string>
+  <string name="cloud_doc_status_still_installed">bado imesakinishwa hapa</string>
+  <string name="cloud_doc_purge_confirm">Ondoa kabisa \"%1$s\" kutoka kwenye historia ya wingu? Ikiwa bado imesakinishwa kwenye kifaa kingine, kifaa hicho kinaweza kuipakia tena winguni katika usawazishaji wake unaofuata.</string>
+  <string name="cloud_doc_action_download">Pakua</string>
+  <string name="cloud_doc_action_push">Pakia winguni</string>
+  <string name="cloud_doc_action_remove_cloud">Ondoa kutoka winguni</string>
+  <string name="cloud_doc_action_remove_all_devices">Ondoa kutoka vifaa vyote</string>
+  <string name="cloud_doc_action_block">Usisawazishe kwenye kifaa hiki</string>
+  <string name="cloud_doc_action_unblock">Ruhusu kwenye kifaa hiki</string>
+  <string name="cloud_doc_action_restore">Rejesha winguni</string>
+  <string name="cloud_doc_action_dont_sync">Usisawazishe na wingu</string>
+  <string name="cloud_doc_action_allow_sync">Sawazisha na wingu</string>
+  <string name="cloud_doc_action_purge">Ondoa kutoka historia ya wingu</string>
+  <string name="cloud_doc_remove_all_confirm">Ondoa %1$s kutoka winguni na kutoka vifaa vyako vyote, ikiwa ni pamoja na hiki?</string>
+  <string name="cloud_doc_remove_cloud_confirm">Ondoa %1$s kutoka winguni? Nakala iliyo kwenye kifaa hiki itahifadhiwa; vifaa vyenye usawazishaji wa hati pia vitaiondoa.</string>
+  <string name="cloud_doc_sync_now">Sawazisha sasa</string>
+  <string name="cloud_doc_rescan">Changanua upya kutoka winguni</string>
+  <string name="cloud_doc_sync_now_download">Pakua hati mpya na zilizosasishwa</string>
+  <string name="cloud_doc_sync_now_upload">Pakia hati za ndani winguni</string>
+  <string name="cloud_doc_sync_now_delete">Tekeleza maondoaji kutoka vifaa vingine</string>
+  <string name="document_sync_signin_required">Ingia kwenye akaunti yako ya wingu ili kudhibiti hati zilizosawazishwa.</string>
+  <string name="cloud_doc_summary_upload">Pakia %1$d</string>
+  <string name="cloud_doc_summary_upload_size">Pakia %1$d (%2$s)</string>
+  <string name="cloud_doc_summary_download">Pakua %1$d</string>
+  <string name="cloud_doc_summary_download_size">Pakua %1$d (%2$s)</string>
+  <string name="cloud_doc_wifi_waiting">Upakuaji kiotomatiki utaanza kwa Wi-Fi.</string>
+  <string name="cloud_doc_sync_now_count_none">Hakuna cha kuhamisha</string>
+  <string name="cloud_doc_selected_count">%1$d zimechaguliwa</string>
+  <string name="cloud_doc_bulk_skipped">Zimerukwa %1$d hazitumiki</string>
+  <string name="document_sync_notification_title">Inasawazisha hati</string>
+  <string name="document_sync_downloading">Inapakua %1$s (%2$d/%3$d)</string>
+  <string name="document_sync_uploading">Inapakia %1$s (%2$d/%3$d)</string>
+  <string name="document_sync_removing">Inaondoa %1$s (%2$d/%3$d)</string>
+  <string name="document_sync_started">Usawazishaji wa hati umeanza</string>
+  <string name="document_sync_enable_dialog_title">Anza kusawazisha hati?</string>
+  <string name="document_sync_enable_dialog_nothing">Hakuna hati za kuhamisha bado. Hati mpya zilizosakinishwa zitasawazishwa kiotomatiki.</string>
 </resources>

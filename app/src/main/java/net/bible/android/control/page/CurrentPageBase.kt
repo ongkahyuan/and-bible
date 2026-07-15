@@ -28,7 +28,6 @@ import net.bible.android.view.activity.base.Dialogs
 import net.bible.service.common.CommonUtils
 import net.bible.service.download.FakeBookFactory
 import net.bible.service.download.doesNotExist
-import net.bible.service.download.isPseudoBook
 import net.bible.service.download.isRemoved
 import net.bible.service.history.AddHistoryItem
 import net.bible.service.sword.BookAndKey
@@ -145,6 +144,9 @@ abstract class CurrentPageBase protected constructor(
 
     override val displayKey get() = annotateKey ?: key
 
+    /** Subclasses (commentary) may supply a verse-range descriptor shown by the Vue side. */
+    protected open fun commentaryRangeFor(key: Key): CommentaryRangeInfo? = null
+
     override fun getPageContent(key: Key): Document = try {
         val currentDocument = currentDocument!!
 
@@ -188,6 +190,7 @@ abstract class CurrentPageBase protected constructor(
             sourcePromptName = promptName,
             sourceModelName = cacheEntry?.sourceModelName,
             aiDocMarkers = aiDocMarkers,
+            commentaryRange = commentaryRangeFor(key),
         )
     } catch (e: Exception) {
         Log.e(TAG, "Error getting bible text", e)

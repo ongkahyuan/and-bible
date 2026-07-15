@@ -19,8 +19,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="internalOnly"
-    android:versionCode="1095"
-    android:versionName="5.1.1095-beta">
+    android:versionCode="1110"
+    android:versionName="5.1.1110">
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" android:minSdkVersion="24"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
@@ -225,6 +225,12 @@
             android:parentActivityName="net.bible.android.view.activity.ai.AiConnectionSettingsActivity"
             />
         <activity
+            android:name="net.bible.android.view.activity.cloud.CloudDocumentsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale"
+            android:label="@string/document_sync_manage_title"
+            android:parentActivityName="net.bible.android.view.activity.page.MainBibleActivity"
+            />
+        <activity
             android:name="net.bible.android.view.activity.navigation.ChooseDictionaryWord"
             android:configChanges="keyboardHidden|orientation|screenSize|locale"
             android:label="@string/dictionary"
@@ -367,6 +373,10 @@
             />
         <service
             android:name="net.bible.service.cloudsync.SyncService"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name="net.bible.service.cloudsync.documents.DocumentSyncService"
             android:foregroundServiceType="dataSync" />
 
         <service

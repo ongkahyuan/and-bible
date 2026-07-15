@@ -6,7 +6,7 @@
 # Chrome is not needed for this repo — turn it off regardless of what
 # ~/.config/gie/global.yaml says.
 chrome:
-  enabled: false
+  enabled: true
 
 new:
   clone_from: local
@@ -51,10 +51,11 @@ jetbrains:
 # ~/.config/gie/global.yaml.
 host_mounts:
   - { host: ~/Android/Sdk,       container: /home/dev/Android/Sdk, readonly: true  }
+  - { host: ~/.android/adb.sock, container: /home/dev/.adb.sock,   readonly: false }
   # Socket must live OUTSIDE /run because container-init mounts tmpfs on
   # top of /run after Incus's disk devices are wired, burying any disk
   # mount under /run/*. /home/dev (ext4 rootfs, no overlay) is safe.
-  - { host: ~/.android/adb.sock, container: /home/dev/.adb.sock,   readonly: false }
+  # - { host: ~/.android/adb.sock, container: /home/dev/.adb.sock,   readonly: false }
   # Sibling git repos that are gitignored in the main repo but live
   # under the working tree (ai-local, wiki, readthedocs). All three are
   # mounted RW so edits/commits made inside the container are reflected
@@ -62,7 +63,23 @@ host_mounts:
   - { host: ai-local,    container: /home/dev/and-bible/ai-local,    readonly: false }
   - { host: wiki,        container: /home/dev/and-bible/wiki,        readonly: false }
   - { host: readthedocs, container: /home/dev/and-bible/readthedocs, readonly: false }
-  - { host: ../jsword, container: /home/dev/jsword, readonly: false }
+
+# Persistent shared caches (bind-mounted from <shared_dir>/<host_subpath>).
+# The ai-local ostickethelper / playwright tools install Chromium (~150 MB)
+# into ~/.cache/ms-playwright, which is NOT bind-mounted by default and lives
+# on the container's ephemeral overlay — so it vanishes on every `gie new` and
+# re-downloads each session. Persisting just ms-playwright (not all of
+# ~/.cache) keeps the browser around; gie auto-creates the host subpath, so no
+# manual mkdir is needed.
+shared_caches:
+  - { name: cache, host_subpath: home-caches, container_path: ~/.cache }
+  # Persist ~/.android so the generated debug.keystore (and thus the debug
+  # signing key) stays identical across `gie new` sessions. Without this the
+  # keystore lives on the ephemeral overlay and is regenerated each session,
+  # giving a new signing key every time — so `adb install -r` of a debug build
+  # fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE against a previous session's
+  # install. A stable key lets debug builds upgrade in place.
+  - { name: android-home, host_subpath: android-home, container_path: ~/.android }
 
 # Egress allowlist applied in strict mode. These cover Android Gradle
 # builds, npm/Vue.js dependencies, and apt updates. adb-server traffic
@@ -112,6 +129,10 @@ golden:
   # adb-server runs on the host (see adb model comment above).
   extra_apt_packages:
     - android-tools-adb
+    # typst is NOT in apt — it's installed from a GitHub release binary by
+    # .gie/install.d/95-typst.sh (PDF receipt generation for ostickethelper).
+    # xz-utils provides the `xz` decompressor that snippet's `tar -xJf` needs.
+    - xz-utils
 
 # Autostart left empty — leaving setup decisions to the user.
 # Useful starting points if you want to fill this in later:
