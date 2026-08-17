@@ -80,6 +80,9 @@ import net.bible.service.common.DbType
 import net.bible.service.db.bookmarksDbStats
 import net.bible.service.db.importDatabaseFile
 import net.bible.service.sword.dbFile
+import net.bible.service.sword.backgroundimage.addManuallyInstalledBackgroundImageBooks
+import net.bible.service.sword.backgroundimage.backgroundImageFile
+import net.bible.service.sword.backgroundimage.isBackgroundImageModule
 import net.bible.service.sword.csvprompt.addManuallyInstalledCsvPromptBooks
 import net.bible.service.sword.epub.addManuallyInstalledEpubBooks
 import net.bible.service.sword.epub.epubDir
@@ -413,8 +416,27 @@ object BackupControl {
             } else {
                 Log.w(TAG, "Skipping font module ${b.initials}: file not found ${ttfFile.path}")
             }
+        } else if (b.isBackgroundImageModule) {
+            // Background-image modules also have byte-array metadata (no configFile), so package
+            // their single image file rather than via the generic SWORD branch below. Skip
+            // gracefully if the file is missing, so one broken module can't abort the whole
+            // backup/sync operation.
+            val imageFile = b.backgroundImageFile
+            if (imageFile.exists()) {
+                addModuleFile(outFile, imageFile)
+            } else {
+                Log.w(TAG, "Skipping background-image module ${b.initials}: file not found ${imageFile.path}")
+            }
         } else {
+            // Books constructed from byte-array metadata have no configFile — there is no .conf on
+            // disk to locate the module root from. Every such type AndBible creates has its own
+            // branch above, but an unhandled one (e.g. the MyDocument pseudo-books of OSTicket 3392)
+            // must be skipped rather than abort the whole backup/sync operation with an NPE.
             val configFile = bmd.configFile
+            if (configFile == null) {
+                Log.w(TAG, "Skipping ${b.initials}: no SWORD config file (not a file-backed module)")
+                return
+            }
             val rootDir = configFile.parentFile!!.parentFile!!
             addFile(outFile, rootDir, configFile)
             val dataPath = bmd.getProperty("DataPath")
@@ -882,6 +904,7 @@ object BackupControl {
         addManuallyInstalledESwordBooks()
         addManuallyInstalledEpubBooks()
         addManuallyInstalledTtfBooks()
+        addManuallyInstalledBackgroundImageBooks()
         addManuallyInstalledCsvPromptBooks()
     }
 
