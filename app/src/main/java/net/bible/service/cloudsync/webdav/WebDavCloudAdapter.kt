@@ -23,11 +23,13 @@ import com.thegrizzlylabs.sardineandroid.Sardine
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine
 import com.thegrizzlylabs.sardineandroid.impl.SardineException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import net.bible.android.database.SyncConfiguration
 import net.bible.android.view.activity.base.ActivityBase
 import net.bible.service.cloudsync.CloudAdapter
 import net.bible.service.cloudsync.CloudFile
+import net.bible.service.cloudsync.DownloadProgressListener
 import net.bible.service.cloudsync.GZIP_MIMETYPE
 import net.bible.service.cloudsync.SyncableDatabaseAccessor
 import net.bible.service.common.CommonUtils
@@ -36,10 +38,12 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.OutputStream
 import java.util.UUID
+import kotlin.coroutines.coroutineContext
 
 private const val WEBDAV_TAG = "WebDavSync"
 private const val FOLDER_MIMETYPE = "DIR"
 private const val WEBDAV_SECRET_FILE_NAME_KEY = "webDavSecretFile"
+private const val DOWNLOAD_CHUNK_SIZE = 8 * 1024 * 1024
 
 class WebDavCloudAdapter(
     private val serverUrl: String?,
@@ -143,9 +147,28 @@ class WebDavCloudAdapter(
     override suspend fun getFolders(parentId: String): List<CloudFile> =
         listFiles(parentsIds = listOf(parentId), mimeType = FOLDER_MIMETYPE)
 
-    override suspend fun download(id: String, outputStream: OutputStream) {
+    override suspend fun download(id: String, outputStream: OutputStream, onProgress: DownloadProgressListener?) {
         sardine!!.get(id).use { input ->
-            input.copyTo(outputStream)
+            if (onProgress == null) {
+                input.copyTo(outputStream)
+            } else {
+                // Capture the context here (suspend scope); the progress callback below runs on this
+                // blocking thread and can't itself suspend.
+                val ctx = coroutineContext
+                val buffer = ByteArray(DOWNLOAD_CHUNK_SIZE)
+                var total = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read == -1) break
+                    outputStream.write(buffer, 0, read)
+                    total += read
+                    // Cooperatively abort at this chunk boundary if the sync coroutine was cancelled
+                    // (sign-out / service stop), instead of blocking to the read timeout.
+                    ctx.ensureActive()
+                    onProgress(total)
+                }
+                outputStream.flush()
+            }
         }
     }
 
